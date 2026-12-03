@@ -300,7 +300,7 @@ class ObiEnergyTrackerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     StatisticMetaData(
                         mean_type=StatisticMeanType.NONE,
                         has_sum=True,
-                        nit_class="energy",
+                        unit_class="energy",
                         name="OBI Energy Feed-in",
                         source=DOMAIN,
                         statistic_id=feed_in_id,
