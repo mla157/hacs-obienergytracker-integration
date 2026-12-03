@@ -245,6 +245,7 @@ class ObiEnergyTrackerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 StatisticMetaData(
                     mean_type=StatisticMeanType.NONE,
                     has_sum=True,
+                    unit_class="energy",
                     name="OBI Energy Consumption",
                     source=DOMAIN,
                     statistic_id=consumption_id,
@@ -268,6 +269,7 @@ class ObiEnergyTrackerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                         StatisticMetaData(
                             mean_type=StatisticMeanType.NONE,
                             has_sum=True,
+                            unit_class=None,
                             name="OBI Energy Consumption Cost",
                             source=DOMAIN,
                             statistic_id=cost_id,
@@ -298,6 +300,7 @@ class ObiEnergyTrackerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     StatisticMetaData(
                         mean_type=StatisticMeanType.NONE,
                         has_sum=True,
+                        nit_class="energy",
                         name="OBI Energy Feed-in",
                         source=DOMAIN,
                         statistic_id=feed_in_id,
