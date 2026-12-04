@@ -73,7 +73,16 @@ The heyOBI app shows a real-time power value, and this integration can do the sa
 
 Switch `Live mode` on and the `Live Power` sensor updates every two seconds. Switch it off, let it time out, reload the integration or shut Home Assistant down, and the upload interval goes back to 300 seconds.
 
-The timeout defaults to 10 minutes; leaving live mode on permanently will drain the sensor battery.
+Live mode switches itself off after **10 minutes** by default. To change the
+timeout, open the **OBI Energy Tracker Sensor** device (not the bridge) under
+**Settings → Devices & services → OBI Energy Tracker**. In the device's
+**Configuration** section, enter a whole number in **Live mode timeout** (`min`).
+Set it to **0** to disable automatic shutoff, for example if the sensor is
+powered via USB-C. With 0, the switch still needs to be turned on manually;
+it has no time limit once on. Avoid this setting on battery power.
+
+Changing the timeout stops any active live session without reloading the
+integration. Turn the switch back on to use the new timeout.
 
 ## Bruno
 

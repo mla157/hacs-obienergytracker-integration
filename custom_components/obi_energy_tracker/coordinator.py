@@ -17,14 +17,16 @@ from homeassistant.components.recorder.statistics import (
     async_add_external_statistics,
     get_last_statistics,
 )
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import UnitOfEnergy
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 from homeassistant.util import slugify
 
 from .api import STANDBY_INTERVALS, ObiEnergyTrackerAPI
-from .const import DOMAIN, LIVE_TIMEOUT
+from .const import CONF_LIVE_TIMEOUT_MINUTES, DEFAULT_LIVE_TIMEOUT_MINUTES, DOMAIN
 from .live import ObiLiveMode
 
 _LOGGER = logging.getLogger(__name__)
@@ -41,7 +43,7 @@ class ObiEnergyTrackerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self,
         hass: HomeAssistant,
         api: ObiEnergyTrackerAPI,
-        config_entry: Any,
+        config_entry: ConfigEntry[ObiEnergyTrackerCoordinator],
     ) -> None:
         """Initialize the coordinator."""
         super().__init__(
@@ -52,13 +54,29 @@ class ObiEnergyTrackerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             config_entry=config_entry,
         )
         self.api = api
-        self.live = ObiLiveMode(hass, api, LIVE_TIMEOUT)
+        timeout_minutes = config_entry.options.get(
+            CONF_LIVE_TIMEOUT_MINUTES, DEFAULT_LIVE_TIMEOUT_MINUTES
+        )
+        self.live = ObiLiveMode(hass, api, timeout_minutes * 60)
         self._cached_device: dict[str, Any] | None = None
         self._device_polls_remaining: int = 0
         self._last_price_refresh: datetime | None = None
         self._prices: dict[str, float] = {}
         self._firmware_data: dict[str, Any] | None = None
         self._feed_in_last: float = 0.0
+
+    @property
+    def sensor_device_info(self) -> DeviceInfo:
+        """Return the device info shared by the live mode controls."""
+        device_info = DeviceInfo(
+            identifiers={(DOMAIN, self.api.device_id or "sensor")},
+            name="OBI Energy Tracker Sensor",
+            manufacturer="OBI",
+            model="Energy Tracker Sensor",
+        )
+        if self.api.bridge_id:
+            device_info["via_device"] = (DOMAIN, self.api.bridge_id)
+        return device_info
 
     async def _async_update_data(self) -> dict[str, Any]:
         """Fetch data from API.
@@ -245,6 +263,7 @@ class ObiEnergyTrackerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 StatisticMetaData(
                     mean_type=StatisticMeanType.NONE,
                     has_sum=True,
+                    unit_class="energy",
                     name="OBI Energy Consumption",
                     source=DOMAIN,
                     statistic_id=consumption_id,
@@ -268,6 +287,7 @@ class ObiEnergyTrackerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                         StatisticMetaData(
                             mean_type=StatisticMeanType.NONE,
                             has_sum=True,
+                            unit_class=None,
                             name="OBI Energy Consumption Cost",
                             source=DOMAIN,
                             statistic_id=cost_id,
@@ -298,6 +318,7 @@ class ObiEnergyTrackerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     StatisticMetaData(
                         mean_type=StatisticMeanType.NONE,
                         has_sum=True,
+                        unit_class="energy",
                         name="OBI Energy Feed-in",
                         source=DOMAIN,
                         statistic_id=feed_in_id,
