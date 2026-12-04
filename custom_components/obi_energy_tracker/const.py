@@ -8,6 +8,7 @@ DOMAIN = "obi_energy_tracker"
 CONF_COUNTRY = "country"
 CONF_BRIDGE_ID = "bridge_id"
 CONF_DEVICE_ID = "device_id"
+CONF_LIVE_TIMEOUT_MINUTES = "live_timeout_minutes"
 
 # Default values
 DEFAULT_COUNTRY = "DE"
@@ -18,9 +19,8 @@ DEFAULT_SCAN_INTERVAL = 300  # 5 minutes
 LIVE_UPLOAD_INTERVAL = 2
 IDLE_UPLOAD_INTERVAL = 300
 
-# The sensor is battery powered and uploads every two seconds while live mode
-# runs, so it switches itself off again after this many seconds.
-LIVE_TIMEOUT = 600
+# Limit live mode by default to save battery; 0 disables the timeout.
+DEFAULT_LIVE_TIMEOUT_MINUTES = 10
 
 # Data attributes
 ATTR_BRIDGE_ID = "bridge_id"

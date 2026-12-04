@@ -17,6 +17,7 @@ from homeassistant.components.recorder.statistics import (
     async_add_external_statistics,
     get_last_statistics,
 )
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import UnitOfEnergy
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
@@ -24,7 +25,7 @@ from homeassistant.util import dt as dt_util
 from homeassistant.util import slugify
 
 from .api import STANDBY_INTERVALS, ObiEnergyTrackerAPI
-from .const import DOMAIN, LIVE_TIMEOUT
+from .const import CONF_LIVE_TIMEOUT_MINUTES, DEFAULT_LIVE_TIMEOUT_MINUTES, DOMAIN
 from .live import ObiLiveMode
 
 _LOGGER = logging.getLogger(__name__)
@@ -41,7 +42,7 @@ class ObiEnergyTrackerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self,
         hass: HomeAssistant,
         api: ObiEnergyTrackerAPI,
-        config_entry: Any,
+        config_entry: ConfigEntry[ObiEnergyTrackerCoordinator],
     ) -> None:
         """Initialize the coordinator."""
         super().__init__(
@@ -52,7 +53,10 @@ class ObiEnergyTrackerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             config_entry=config_entry,
         )
         self.api = api
-        self.live = ObiLiveMode(hass, api, LIVE_TIMEOUT)
+        timeout_minutes = config_entry.options.get(
+            CONF_LIVE_TIMEOUT_MINUTES, DEFAULT_LIVE_TIMEOUT_MINUTES
+        )
+        self.live = ObiLiveMode(hass, api, timeout_minutes * 60)
         self._cached_device: dict[str, Any] | None = None
         self._device_polls_remaining: int = 0
         self._last_price_refresh: datetime | None = None
