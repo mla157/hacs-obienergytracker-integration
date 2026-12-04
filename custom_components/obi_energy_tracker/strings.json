@@ -23,22 +23,6 @@
   "options": {
     "step": {
       "init": {
-        "title": "OBI Energy Tracker options",
-        "menu_options": {
-          "live_timeout": "Configure live mode",
-          "logout": "Log out"
-        }
-      },
-      "live_timeout": {
-        "title": "Configure live mode",
-        "data": {
-          "live_timeout_minutes": "Live mode timeout (minutes)"
-        },
-        "data_description": {
-          "live_timeout_minutes": "Live mode turns off after 10 minutes by default. Set to 0 to disable the timeout, for example when the sensor uses USB power."
-        }
-      },
-      "logout": {
         "title": "Log out of OBI Energy Tracker",
         "description": "Ends the OBI session and revokes the stored tokens. You will then be asked to log in again. Devices, entities and history are kept."
       }
@@ -114,10 +98,20 @@
         "name": "Standby Power Yearly"
       }
     },
+    "number": {
+      "live_timeout": {
+        "name": "Live mode timeout"
+      }
+    },
     "switch": {
       "live_mode": {
         "name": "Live Mode"
       }
+    }
+  },
+  "exceptions": {
+    "invalid_live_timeout": {
+      "message": "Enter a non-negative whole number of minutes. Use 0 to disable the timeout."
     }
   }
 }

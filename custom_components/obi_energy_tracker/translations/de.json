@@ -98,10 +98,20 @@
         "name": "Standby-Leistung jährlich"
       }
     },
+    "number": {
+      "live_timeout": {
+        "name": "Live-Modus-Zeitlimit"
+      }
+    },
     "switch": {
       "live_mode": {
         "name": "Live-Modus"
       }
+    }
+  },
+  "exceptions": {
+    "invalid_live_timeout": {
+      "message": "Gib eine ganze Zahl ab 0 in Minuten ein. Mit 0 wird das Zeitlimit deaktiviert."
     }
   }
 }

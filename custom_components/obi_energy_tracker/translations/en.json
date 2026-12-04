@@ -98,10 +98,20 @@
         "name": "Standby Power Yearly"
       }
     },
+    "number": {
+      "live_timeout": {
+        "name": "Live mode timeout"
+      }
+    },
     "switch": {
       "live_mode": {
         "name": "Live Mode"
       }
+    }
+  },
+  "exceptions": {
+    "invalid_live_timeout": {
+      "message": "Enter a non-negative whole number of minutes. Use 0 to disable the timeout."
     }
   }
 }

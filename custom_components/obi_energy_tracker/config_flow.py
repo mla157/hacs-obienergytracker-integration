@@ -9,29 +9,15 @@ from homeassistant.config_entries import (
     SOURCE_REAUTH,
     ConfigEntry,
     ConfigFlowResult,
-    OptionsFlowWithReload,
+    OptionsFlow,
 )
 from homeassistant.core import callback
 from homeassistant.helpers import config_entry_oauth2_flow
 
 from .api import ObiEnergyTrackerAPI, extract_account_id, extract_jwt_claims
-from .const import (
-    CONF_BRIDGE_ID,
-    CONF_DEVICE_ID,
-    CONF_LIVE_TIMEOUT_MINUTES,
-    DEFAULT_LIVE_TIMEOUT_MINUTES,
-    DOMAIN,
-    OAUTH2_SCOPES,
-)
+from .const import CONF_BRIDGE_ID, CONF_DEVICE_ID, DOMAIN, OAUTH2_SCOPES
 from .oauth2 import KeycloakOAuth2Implementation, async_revoke_session
 from .session import async_create_obi_session
-
-try:
-    import probatio as vol
-except ModuleNotFoundError as err:
-    if err.name != "probatio":
-        raise
-    import voluptuous as vol
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -187,45 +173,15 @@ class ObiEnergyTrackerConfigFlow(
         return await self.async_step_pick_implementation()
 
 
-class ObiEnergyTrackerOptionsFlow(OptionsFlowWithReload):
+class ObiEnergyTrackerOptionsFlow(OptionsFlow):
     """Handle options flow for Obi EnergyTracker."""
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Choose whether to configure live mode or log out."""
-        return self.async_show_menu(
-            step_id="init", menu_options=["live_timeout", "logout"]
-        )
-
-    async def async_step_live_timeout(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Configure the live mode timeout in minutes."""
-        options = self.config_entry.options
-        if user_input is not None:
-            return self.async_create_entry(title="", data={**options, **user_input})
-
-        return self.async_show_form(
-            step_id="live_timeout",
-            data_schema=vol.Schema(
-                {
-                    vol.Required(
-                        CONF_LIVE_TIMEOUT_MINUTES,
-                        default=options.get(
-                            CONF_LIVE_TIMEOUT_MINUTES, DEFAULT_LIVE_TIMEOUT_MINUTES
-                        ),
-                    ): vol.All(int, vol.Range(min=0)),
-                }
-            ),
-        )
-
-    async def async_step_logout(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
         """Allow user to revoke session and log in again."""
         if user_input is None:
-            return self.async_show_form(step_id="logout", data_schema=vol.Schema({}))
+            return self.async_show_form(step_id="init")
 
         await async_revoke_session(self.hass, self.config_entry)
         self.config_entry.async_start_reauth(self.hass)

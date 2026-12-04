@@ -20,6 +20,7 @@ from homeassistant.components.recorder.statistics import (
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import UnitOfEnergy
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 from homeassistant.util import slugify
@@ -63,6 +64,19 @@ class ObiEnergyTrackerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._prices: dict[str, float] = {}
         self._firmware_data: dict[str, Any] | None = None
         self._feed_in_last: float = 0.0
+
+    @property
+    def sensor_device_info(self) -> DeviceInfo:
+        """Return the device info shared by the live mode controls."""
+        device_info = DeviceInfo(
+            identifiers={(DOMAIN, self.api.device_id or "sensor")},
+            name="OBI Energy Tracker Sensor",
+            manufacturer="OBI",
+            model="Energy Tracker Sensor",
+        )
+        if self.api.bridge_id:
+            device_info["via_device"] = (DOMAIN, self.api.bridge_id)
+        return device_info
 
     async def _async_update_data(self) -> dict[str, Any]:
         """Fetch data from API.
