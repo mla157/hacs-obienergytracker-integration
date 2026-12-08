@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.3](https://github.com/mla157/hacs-obienergytracker-integration/compare/obi_energy_tracker-1.7.2...obi_energy_tracker-1.7.3) (2026-12-08)
+
+
+### Bug Fixes
+
+* release config ([817e7a5](https://github.com/mla157/hacs-obienergytracker-integration/commit/817e7a5e21f92bc7c6a6494f5729dab9985928bf))
+
 ## [1.7.2](https://github.com/mla157/hacs-obienergytracker-integration/compare/obi_energy_tracker-1.7.1...obi_energy_tracker-1.7.2) (2026-10-31)
 
 
