@@ -5,8 +5,6 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-import voluptuous as vol
-
 from homeassistant.config_entries import (
     SOURCE_REAUTH,
     ConfigEntry,
@@ -183,7 +181,7 @@ class ObiEnergyTrackerOptionsFlow(OptionsFlow):
     ) -> ConfigFlowResult:
         """Allow user to revoke session and log in again."""
         if user_input is None:
-            return self.async_show_form(step_id="init", data_schema=vol.Schema({}))
+            return self.async_show_form(step_id="init")
 
         await async_revoke_session(self.hass, self.config_entry)
         self.config_entry.async_start_reauth(self.hass)

@@ -23,6 +23,7 @@ _LOGGER = logging.getLogger(__name__)
 PLATFORMS: list[Platform] = [
     Platform.SENSOR,
     Platform.SWITCH,
+    Platform.NUMBER,
     Platform.BINARY_SENSOR,
     Platform.UPDATE,
 ]
