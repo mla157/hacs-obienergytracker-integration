@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - dev
 
 permissions:
   contents: write
@@ -14,25 +13,11 @@ jobs:
   release-please:
     runs-on: ubuntu-latest
     steps:
-      - name: Select branch configuration
-        id: branch_config
-        run: |
-          if [ "${{ github.ref_name }}" = "dev" ]; then
-            echo "config_file=release-please-config.dev.json" >> $GITHUB_OUTPUT
-            echo "manifest_file=.release-please-manifest.dev.json" >> $GITHUB_OUTPUT
-          else
-            echo "config_file=release-please-config.json" >> $GITHUB_OUTPUT
-            echo "manifest_file=.release-please-manifest.json" >> $GITHUB_OUTPUT
-          fi
-
       - name: Run Release Please
         id: release
         uses: googleapis/release-please-action@v5
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          target-branch: ${{ github.ref_name }}
-          config-file: ${{ steps.branch_config.outputs.config_file }}
-          manifest-file: ${{ steps.branch_config.outputs.manifest_file }}
 
       - name: Checkout repository
         if: ${{ steps.release.outputs.release_created == 'true' }}
