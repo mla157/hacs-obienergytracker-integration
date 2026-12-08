@@ -208,8 +208,7 @@ class ObiLiveMode:
                         websocket.receive(), timeout=POLL_INTERVAL
                     )
                 except (TimeoutError, asyncio.TimeoutError):
-                    # A quiet socket must not outlive the timeout, otherwise
-                    # the sensor keeps uploading every two seconds forever.
+                    # Check the live mode deadline even if no frames arrive.
                     # Both names are the same class from Python 3.11 on.
                     continue
 
