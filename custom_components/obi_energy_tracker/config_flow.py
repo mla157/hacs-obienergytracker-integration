@@ -5,6 +5,8 @@ from __future__ import annotations
 import logging
 from typing import Any
 
+import voluptuous as vol
+
 from homeassistant.config_entries import (
     SOURCE_REAUTH,
     ConfigEntry,
@@ -85,6 +87,10 @@ class ObiEnergyTrackerConfigFlow(
         async def _static_token() -> str:
             return access_token
 
+        bridges: list[dict[str, Any]] | None = None
+        sensors: list[dict[str, Any]] | None = None
+        info: dict[str, Any] | None = None
+
         try:
             api = ObiEnergyTrackerAPI(
                 session=session,
@@ -95,18 +101,19 @@ class ObiEnergyTrackerConfigFlow(
                 device_id=reauth_entry.data.get(CONF_DEVICE_ID) if reauth_entry else None,
             )
 
-            if reauth_entry is None:
-                sensors = await api.async_list_sensors()
-                info = None
-            else:
-                sensors = None
-                info = await api.async_get_bridge_info()
+            bridges = await api.async_get_bridges()
+            if bridges is not None:
+                if reauth_entry is None:
+                    sensors = await api.async_list_sensors(bridges)
+                else:
+                    info = await api.async_get_bridge_info(bridges)
         finally:
             await session.close()
 
+        if bridges is None:
+            return self.async_abort(reason="cannot_connect")
+
         if reauth_entry is None:
-            if sensors is None:
-                return self.async_abort(reason="cannot_connect")
             configured = {
                 entry.data.get(CONF_DEVICE_ID)
                 for entry in self._async_current_entries(include_ignore=False)
@@ -121,7 +128,8 @@ class ObiEnergyTrackerConfigFlow(
             return await self.async_step_pick_sensor()
 
         if not info:
-            # Sensor of this entry not found: wrong account or OBI unreachable.
+            # The entry's sensor is no longer in this account: wrong account
+            # logged in, or the tracker was removed from it.
             return self.async_abort(reason="wrong_account")
 
         data[CONF_BRIDGE_ID] = info["bridge_id"]
@@ -193,6 +201,10 @@ class ObiEnergyTrackerConfigFlow(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Let the user choose which sensor (bridge) this entry is for."""
+        if not hasattr(self, "_available_sensors") or not hasattr(self, "_oauth_data"):
+            # The flow was interrupted, e.g. by a Home Assistant restart, and
+            # the discovered sensors and the OAuth token are gone. Start over.
+            return await self.async_step_user()
         by_id = {s["device_id"]: s for s in self._available_sensors}
         if user_input is not None:
             return await self._async_create_sensor_entry(by_id[user_input["sensor"]])
