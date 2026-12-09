@@ -11,6 +11,7 @@ from homeassistant.components.update import (
     UpdateEntityFeature,
 )
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -49,12 +50,12 @@ class ObiBridgeUpdateEntity(CoordinatorEntity[ObiEnergyTrackerCoordinator], Upda
         bridge_id = coordinator.api.bridge_id or "bridge"
         self._attr_unique_id = f"obi_bridge_{bridge_id}_firmware"
         self._attr_translation_key = "firmware"
-        self._attr_device_info = {
-            "identifiers": {(DOMAIN, bridge_id)},
-            "name": "OBI Energy Tracker Bridge",
-            "manufacturer": "OBI",
-            "model": "Energy Tracker Bridge",
-        }
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, bridge_id)},
+            name="OBI Energy Tracker Bridge",
+            manufacturer="OBI",
+            model="Energy Tracker Bridge",
+        )
 
     @property
     def installed_version(self) -> str | None:
