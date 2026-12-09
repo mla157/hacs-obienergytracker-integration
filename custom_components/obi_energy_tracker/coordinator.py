@@ -20,6 +20,7 @@ from homeassistant.components.recorder.statistics import (
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import UnitOfEnergy
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
@@ -67,15 +68,22 @@ class ObiEnergyTrackerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     @property
     def sensor_device_info(self) -> DeviceInfo:
-        """Return the device info shared by the live mode controls."""
+        """Return the device info shared by all sensor puck entities."""
         device_info = DeviceInfo(
             identifiers={(DOMAIN, self.api.device_id or "sensor")},
             name="OBI Energy Tracker Sensor",
             manufacturer="OBI",
             model="Energy Tracker Sensor",
         )
+        # The bridge device is registered in __init__.py before the platforms
+        # load, so the lookup succeeds. If it is missing, e.g. removed by the
+        # user, the puck simply stays unlinked instead of failing to register.
         if self.api.bridge_id:
-            device_info["via_device"] = (DOMAIN, self.api.bridge_id)
+            bridge = dr.async_get(self.hass).async_get_device_by_identifier(
+                (DOMAIN, self.api.bridge_id), self.config_entry.entry_id
+            )
+            if bridge:
+                device_info.via_device_id = bridge.id
         return device_info
 
     async def _async_update_data(self) -> dict[str, Any]:
