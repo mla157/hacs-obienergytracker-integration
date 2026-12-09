@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.7.4](https://github.com/mla157/hacs-obienergytracker-integration/compare/obi_energy_tracker-1.7.3...obi_energy_tracker-1.7.4) (2026-12-09)
+
+
+### Bug Fixes
+
+* link the sensor puck to the bridge via via_device_id ([23b7bc7](https://github.com/mla157/hacs-obienergytracker-integration/commit/23b7bc780444624fc9a361d481b80547877faadf))
+* link the sensor puck to the bridge via via_device_id ([dd667d8](https://github.com/mla157/hacs-obienergytracker-integration/commit/dd667d83b775cf72b3b76b5f663b560f007a6d59))
+
 ## [1.7.3](https://github.com/mla157/hacs-obienergytracker-integration/compare/obi_energy_tracker-1.7.2...obi_energy_tracker-1.7.3) (2026-12-08)
 
 
