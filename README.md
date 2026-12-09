@@ -34,6 +34,8 @@ If your OBI account has more than one Energy Tracker (several bridges, e.g. one 
 
 Each entry stays bound to its own sensor, so adding another bridge to the account never switches an existing entry to a different meter. Entries created before this feature keep their entity IDs and history.
 
+Several trackers can also share one bridge; each entry then registers its own bridge device and firmware entity for it.
+
 ## API Details
 
 The integration retrieves:
