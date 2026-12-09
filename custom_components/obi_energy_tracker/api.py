@@ -53,6 +53,10 @@ SENSOR_DETAIL_FIELDS = (
     "uploadInterval",
 )
 
+# The sensor fields user.v3 can miss and user.v1 carries, merged in per sensor.
+# Only fetched when a v3 sensor lacks one of them.
+_V1_MERGE_FIELDS = ("connectionStrength", "lastRecordReceivedAt")
+
 # The intervals the backend serves standby power for.
 STANDBY_INTERVALS = ("daily", "weekly", "monthly", "yearly")
 
@@ -157,15 +161,31 @@ class ObiEnergyTrackerAPI:
         user.v1 only carries a single "bridge"; user.v3 lists all of them as
         "bridges" but lacks a few sensor fields (connectionStrength,
         lastRecordReceivedAt), which are merged in from v1 where available.
+        The v1 request is skipped while every v3 sensor already carries them.
         """
         v3 = self._bridges_of(await self._async_fetch_user("v3"))
-        v1 = self._bridges_of(await self._async_fetch_user("v1"))
         if not v3:
+            v1 = self._bridges_of(await self._async_fetch_user("v1"))
             if not v1:
                 _LOGGER.error("Failed to get bridge info")
                 return None
+            _LOGGER.warning(
+                "The user.v3 request failed; falling back to user.v1, which only "
+                "carries a single bridge. Entries bound to sensors of other "
+                "bridges cannot resolve their meter until v3 works again."
+            )
             return v1
 
+        if not any(
+            sensor.get(field) is None
+            for bridge in v3
+            for sensor in bridge.get("sensors", []) or []
+            if isinstance(sensor, dict)
+            for field in _V1_MERGE_FIELDS
+        ):
+            return v3
+
+        v1 = self._bridges_of(await self._async_fetch_user("v1"))
         v1_sensors = {
             s.get("id"): s
             for b in v1
@@ -183,9 +203,12 @@ class ObiEnergyTrackerAPI:
                             sensor[key] = value
         return v3
 
-    async def async_list_sensors(self) -> list[dict[str, Any]] | None:
+    async def async_list_sensors(
+        self, bridges: list[dict[str, Any]] | None = None
+    ) -> list[dict[str, Any]] | None:
         """Return every sensor of the account as {bridge_id, device_id, ...}."""
-        bridges = await self.async_get_bridges()
+        if bridges is None:
+            bridges = await self.async_get_bridges()
         if bridges is None:
             return None
         result: list[dict[str, Any]] = []
@@ -205,7 +228,9 @@ class ObiEnergyTrackerAPI:
                     )
         return result
 
-    async def async_get_bridge_info(self) -> dict[str, Any] | None:
+    async def async_get_bridge_info(
+        self, bridges: list[dict[str, Any]] | None = None
+    ) -> dict[str, Any] | None:
         """Get bridge and device IDs, plus current device details.
 
         With a known device_id the sensor is looked up across ALL bridges of
@@ -213,7 +238,8 @@ class ObiEnergyTrackerAPI:
         further bridges are added. Without one, the first sensor (of the
         configured bridge, else of the first bridge) is used.
         """
-        bridges = await self.async_get_bridges()
+        if bridges is None:
+            bridges = await self.async_get_bridges()
         if bridges is None:
             return None
         if not bridges:
