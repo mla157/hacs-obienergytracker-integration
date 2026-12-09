@@ -37,6 +37,7 @@ class ObiLiveModeSwitch(SwitchEntity):
     def __init__(self, coordinator: ObiEnergyTrackerCoordinator) -> None:
         """Initialize the switch."""
         self._live = coordinator.live
+        self._attr_unique_id = coordinator.scoped_unique_id(self._attr_unique_id)
         self._attr_device_info = coordinator.sensor_device_info
 
     async def async_added_to_hass(self) -> None:
