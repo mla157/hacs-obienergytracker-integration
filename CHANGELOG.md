@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.0](https://github.com/mla157/hacs-obienergytracker-integration/compare/obi_energy_tracker-1.7.4...obi_energy_tracker-1.8.0) (2026-12-11)
+
+
+### Features
+
+* add brand logos and SVG mark for improved visual identity ([1010546](https://github.com/mla157/hacs-obienergytracker-integration/commit/1010546ad5899dc56a8a96658c42d875908d36ef))
+
 ## [1.7.4](https://github.com/mla157/hacs-obienergytracker-integration/compare/obi_energy_tracker-1.7.3...obi_energy_tracker-1.7.4) (2026-12-09)
 
 
