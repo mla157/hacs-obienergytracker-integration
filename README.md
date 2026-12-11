@@ -1,6 +1,56 @@
-# "OBI Energy Tracker" - HACS Integration
+<p align="center">
+  <img src="docs/images/mark.svg" width="96" height="96" alt="The OBI Energy Tracker bolt mark">
+</p>
 
-This integration allows you to monitor your **OBI Energy Tracker** device directly within Home Assistant. The OBI Energy Tracker is a cost-effective solution for reading smart energy meters, typically accessed via the heyOBI smartphone application.
+<h1 align="center">OBI Energy Tracker</h1>
+
+<p align="center">
+  <strong>Your OBI Energy Tracker, directly in Home Assistant.</strong><br>
+  Monitor your meter readings in Home Assistant. The OBI Energy Tracker is a cost-effective
+  solution for reading smart energy meters, typically accessed via the heyOBI smartphone
+  application.
+</p>
+
+<p align="center">
+  <a href="https://github.com/mla157/hacs-obienergytracker-integration/releases"><img src="https://img.shields.io/github/v/release/mla157/hacs-obienergytracker-integration?sort=semver&label=release&logo=github" alt="Latest release"></a>
+  <a href="https://github.com/mla157/hacs-obienergytracker-integration/actions/workflows/lint.yml"><img src="https://img.shields.io/github/actions/workflow/status/mla157/hacs-obienergytracker-integration/lint.yml?branch=main&label=lint&logo=githubactions&logoColor=white" alt="Lint status"></a>
+  <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Custom%20repository-41BDF5.svg" alt="HACS custom repository"></a>
+  <a href="https://www.home-assistant.io"><img src="https://img.shields.io/badge/Home%20Assistant-supported-41BDF5.svg&logo=home-assistant&logoColor=white" alt="Home Assistant"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
+</p>
+
+<p align="center">
+  <a href="https://my.home-assistant.io/redirect/config_flow_start/?domain=obi_energy_tracker"><img src="https://my.home-assistant.io/badges/config_flow_start.svg" alt="Open your Home Assistant instance and start setting up OBI Energy Tracker."></a>
+</p>
+
+---
+
+## What it does
+
+1. **Sign in securely.** Setting up the integration uses standard **OAuth2 with PKCE** via
+   `auth.obi.com`. Home Assistant is granted access without storing your password.
+2. **Monitor your meter.** Meter reading and feed-in, battery level, online status,
+   connection strength, firmware and hardware versions, OTA status, and the analytics
+   figures the heyOBI app shows under its statistics tab — all as Home Assistant entities.
+3. **Go live when you need it.** A switch lowers the sensor's upload interval from 300 to
+   2 seconds for a real-time power value. It switches itself off again, because the sensor
+   runs on a battery.
+
+## Features
+
+- **Meter readings.** Consumption and feed-in in watt-hours, fetched every 5 minutes with a
+  15-minute window (`PT15M`), matching the device upload frequency.
+- **Live Power on a switch.** Switch `Live mode` on and the `Live Power` sensor updates
+  every two seconds. It times out after 10 minutes by default and can be configured on the
+  device page — see [Live mode](#live-mode).
+- **Analytics sensors.** Weekly and monthly consumption forecasts and standby power
+  (daily, weekly, monthly, yearly), as served by the heyOBI backend. All six are
+  best-effort: if the analytics endpoints fail, the meter sensors keep working.
+- **Device diagnostics.** Battery level, online status, connection strength, last record
+  received at, firmware and hardware version, OTA status and progress, and the upload
+  interval.
+- **Efficient polling.** Device metadata is cached and refreshed every 30 minutes, and
+  requests identify as `HomeAssistant-ObiEnergyTracker-Integration`.
 
 ## Installation
 
@@ -13,8 +63,6 @@ Once installed, restart Home Assistant and then add the integration:
 [![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=obi_energy_tracker)
 
 ## OBI Energy Tracker
-
-<img src="https://bilder.obi.de/d9c6b340-b37f-48fd-92f2-72114bad03ad/prZZK/image.jpeg" width="200" alt="Energy Tracker Device">
 
 The "OBI Energy Tracker" is a low cost device to read out smart energy meters.
 
@@ -78,8 +126,7 @@ timeout, open the **OBI Energy Tracker Sensor** device (not the bridge) under
 **Settings → Devices & services → OBI Energy Tracker**. In the device's
 **Configuration** section, enter a whole number in **Live mode timeout** (`min`).
 Set it to **0** to disable automatic shutoff, for example if the sensor is
-powered via USB-C. With 0, the switch still needs to be turned on manually;
-it has no time limit once on. Avoid this setting on battery power.
+powered via USB-C. With 0, the switch still needs to be turned on manually; it has no time limit once on. Avoid this setting on battery power.
 
 Changing the timeout stops any active live session without reloading the
 integration. Turn the switch back on to use the new timeout.
@@ -87,6 +134,15 @@ integration. Turn the switch back on to use the new timeout.
 ## Bruno
 
 Unofficial API collection for the heyOBI backend as used during reverse engineering.
+
+## Branding
+
+The bolt mark at the top of this README is original to this repository
+(`docs/images/mark.svg`): a white bolt on an orange rounded square. The same mark
+carries the integration's listing in Home Assistant and HACS:
+`custom_components/obi_energy_tracker/brand/` holds it as `icon.png` (with
+`icon@2x.png`) and next to the *ENERGY TRACKER* wordmark as `logo.png` and
+`dark_logo.png`, each with an `@2x` variant for light and dark surfaces.
 
 ---
 
