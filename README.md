@@ -15,7 +15,7 @@
   <a href="https://github.com/mla157/hacs-obienergytracker-integration/releases"><img src="https://img.shields.io/github/v/release/mla157/hacs-obienergytracker-integration?sort=semver&label=release&logo=github" alt="Latest release"></a>
   <a href="https://github.com/mla157/hacs-obienergytracker-integration/actions/workflows/lint.yml"><img src="https://img.shields.io/github/actions/workflow/status/mla157/hacs-obienergytracker-integration/lint.yml?branch=main&label=lint&logo=githubactions&logoColor=white" alt="Lint status"></a>
   <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Custom%20repository-41BDF5.svg" alt="HACS custom repository"></a>
-  <a href="https://www.home-assistant.io"><img src="https://img.shields.io/badge/Home%20Assistant-supported-41BDF5.svg&logo=home-assistant&logoColor=white" alt="Home Assistant"></a>
+  <a href="https://www.home-assistant.io"><img src="https://img.shields.io/badge/Home%20Assistant-supported-41BDF5.svg" alt="Home Assistant"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
 </p>
 
@@ -51,6 +51,26 @@
   interval.
 - **Efficient polling.** Device metadata is cached and refreshed every 30 minutes, and
   requests identify as `HomeAssistant-ObiEnergyTracker-Integration`.
+
+## Comparison with the official integration
+
+OBI also publishes an official integration,
+[OBI-Smart-Technologies/energy-tracker-integration-home-assistant](https://github.com/OBI-Smart-Technologies/energy-tracker-integration-home-assistant),
+using the same domain `obi_energy_tracker` — install only one of the two. The main
+differences:
+
+|  | This integration | Official integration |
+|---|---|---|
+| Maintainer & license | Community project (mla157), MIT | OBI Smart Technologies GmbH, Apache-2.0 |
+| Distribution | HACS custom repository | Home Assistant Marketplace (from 2026.11; HACS on 2026.8–2026.10), or manual zip |
+| Home Assistant version | No minimum version pinned | 2026.8 or newer |
+| Sign-in | OAuth2 with PKCE via `auth.obi.com`; the password is only entered at OBI and never stored | Email address + emailed code (no password), returning via My Home Assistant (`my` required) |
+| Devices | Reading head + bridge; one entry per sensor across all bridges from 2.0 ([#81](https://github.com/mla157/hacs-obienergytracker-integration/pull/81)) | Every bridge, sensor and ENERGY TRACKER Outlet of the account, grouped under its bridge |
+| Energy dashboard | External statistics including a historical import, plus EUR cost statistics from the account prices, refreshed hourly | External statistics including the full history, plus EUR cost statistics at the current app price, repricing the whole history |
+| Live power | Switchable live mode with 2-second updates and automatic shutoff (10 minutes by default, configurable) | No real-time mode; fixed 5-minute polling |
+| Analytics | Weekly and monthly consumption forecasts and standby power sensors (best-effort) | Not offered |
+| Outlet switching | No — the switch entity is Live mode only | ENERGY TRACKER Outlet on/off switch |
+| Firmware updates | Bridge firmware update entity with OTA status and progress | Bridge firmware update entity with the OBI release notes |
 
 ## Installation
 
