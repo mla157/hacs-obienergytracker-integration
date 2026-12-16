@@ -10,6 +10,7 @@ import logging
 from typing import Any, TypeAlias
 
 from aiohttp import ClientError, ClientSession
+from homeassistant.exceptions import ConfigEntryAuthFailed
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -101,12 +102,25 @@ class ObiEnergyTrackerAPI:
         self.device_id = device_id
         self.country = country
         self.last_token: str | None = None
+        self.auth_failed = False
 
     async def async_get_token(self) -> str | None:
         """Obtain a valid access token via the provider callback."""
+        if self.auth_failed:
+            # The session is known to be dead: do not hammer the token
+            # endpoint between the failure and the user completing re-auth.
+            return None
         try:
             self.last_token = await self._token_provider()
+            self.auth_failed = False
             return self.last_token
+        except ConfigEntryAuthFailed as err:
+            # Auth failures surface as None to callers (so live mode, device
+            # info and unload keep their error paths), while the coordinator
+            # reads the flag and fails the entry with a re-auth prompt.
+            self.auth_failed = True
+            _LOGGER.error("OBI session rejected: %s", err)
+            return None
         except (OSError, ClientError) as err:
             _LOGGER.error("Failed to retrieve access token: %s", err)
             return None
