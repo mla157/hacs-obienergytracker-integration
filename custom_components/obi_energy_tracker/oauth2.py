@@ -9,6 +9,7 @@ from typing import TypeAlias
 import aiohttp
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.config_entry_oauth2_flow import (
     LocalOAuth2ImplementationWithPkce,
@@ -23,15 +24,42 @@ from .const import (
     OAUTH2_TOKEN_URL,
 )
 
+try:
+    from homeassistant.exceptions import OAuth2TokenRequestReauthError
+except ImportError:
+    # Older cores surface token refresh failures as raw aiohttp errors instead
+    # of the mapped exceptions.
+    OAuth2TokenRequestReauthError = None
+
 _LOGGER = logging.getLogger(__name__)
 
 TokenProvider: TypeAlias = Callable[[], Awaitable[str]]
+
+_REAUTH_ERRORS: tuple[type[Exception], ...] = ()
+if OAuth2TokenRequestReauthError is not None:
+    _REAUTH_ERRORS = (OAuth2TokenRequestReauthError,)
 
 
 def oauth_token_provider(oauth_session: OAuth2Session) -> TokenProvider:
     """Return an async callable that guarantees a valid access token."""
     async def _async_token() -> str:
-        await oauth_session.async_ensure_token_valid()
+        try:
+            await oauth_session.async_ensure_token_valid()
+        except _REAUTH_ERRORS as err:
+            # The token endpoint rejected the grant (expired or revoked
+            # refresh token): retrying will not fix this, only user
+            # re-authentication will.
+            raise ConfigEntryAuthFailed(
+                "The OBI session was rejected; please re-authenticate"
+            ) from err
+        except aiohttp.ClientResponseError as err:
+            # Cores without mapped errors surface the raw status instead.
+            # A 4xx is the same dead grant; anything else is transient.
+            if err.status < 500:
+                raise ConfigEntryAuthFailed(
+                    "The OBI session was rejected; please re-authenticate"
+                ) from err
+            raise
         token: str = oauth_session.token["access_token"]
         return token
 

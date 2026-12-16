@@ -20,6 +20,7 @@ from homeassistant.components.recorder.statistics import (
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import UnitOfEnergy
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
@@ -116,6 +117,11 @@ class ObiEnergyTrackerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         try:
             meter = await self.api.async_get_meter_data()
             _LOGGER.debug("Meter data: %s", meter)
+            if self.api.auth_failed:
+                # The token refresh was rejected: fail the entry with a
+                # re-auth prompt instead of degrading to unknown sensors
+                # until the user happens to notice.
+                raise ConfigEntryAuthFailed("The OBI session needs re-authentication")
 
             now = dt_util.utcnow()
             if (
@@ -163,6 +169,10 @@ class ObiEnergyTrackerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 "forecast": forecast,
                 "standby": standby,
             }
+        except ConfigEntryAuthFailed:
+            # Handled natively by DataUpdateCoordinator: marks the entry as
+            # needing re-authentication and starts the reauth flow.
+            raise
         except Exception as err:
             _LOGGER.error("Failed to update data: %s", err)
             raise UpdateFailed(f"Failed to update data: {err}") from err
