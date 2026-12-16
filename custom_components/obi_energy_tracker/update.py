@@ -48,7 +48,11 @@ class ObiBridgeUpdateEntity(CoordinatorEntity[ObiEnergyTrackerCoordinator], Upda
         """Initialize the update entity."""
         super().__init__(coordinator)
         bridge_id = coordinator.api.bridge_id or "bridge"
-        self._attr_unique_id = f"obi_bridge_{bridge_id}_firmware"
+        # Two entries can share one bridge when an account has several
+        # sensors on it, so the unique ID is scoped like the sensor entities'.
+        self._attr_unique_id = coordinator.scoped_unique_id(
+            f"obi_bridge_{bridge_id}_firmware"
+        )
         self._attr_translation_key = "firmware"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, bridge_id)},
