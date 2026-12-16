@@ -1,5 +1,22 @@
 # Changelog
 
+## [2.0.0](https://github.com/mla157/hacs-obienergytracker-integration/compare/obi_energy_tracker-1.8.0...obi_energy_tracker-2.0.0) (2026-12-16)
+
+
+### ⚠ BREAKING CHANGES
+
+* support multiple bridges/sensors in one OBI account
+
+### Features
+
+* support multiple bridges/sensors in one OBI account ([91febf8](https://github.com/mla157/hacs-obienergytracker-integration/commit/91febf817044f535437aed1a5113904ba73c6f71))
+
+
+### Bug Fixes
+
+* start re-authentication when the OBI session is rejected ([b3a0899](https://github.com/mla157/hacs-obienergytracker-integration/commit/b3a08998601e4538f4c045f6208beda7c2b5293c))
+* start re-authentication when the OBI session is rejected ([#69](https://github.com/mla157/hacs-obienergytracker-integration/issues/69)) ([cad4f67](https://github.com/mla157/hacs-obienergytracker-integration/commit/cad4f677aa5bdfba58107f40930a846d44dfc515))
+
 ## [1.8.0](https://github.com/mla157/hacs-obienergytracker-integration/compare/obi_energy_tracker-1.7.4...obi_energy_tracker-1.8.0) (2026-12-11)
 
 
